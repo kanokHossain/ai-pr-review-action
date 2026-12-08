@@ -1,0 +1,23 @@
+# Review with a local model served by Ollama on a self-hosted runner.
+# The runner must be able to reach Ollama, for example on the same machine.
+name: AI review (Ollama)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: kanokHossain/ai-pr-review-action@v1
+        with:
+          base-url: http://localhost:11434/v1
+          api-key: ollama # Ollama ignores the key, but the input must not be empty
+          model: qwen2.5-coder:14b
+          max-diff-chars: 24000
+          timeout-seconds: 300

@@ -1,0 +1,90 @@
+name: AI PR Review (OpenAI-compatible)
+description: Review pull requests with any OpenAI-compatible LLM. Keeps one summary comment per PR and can add inline comments.
+author: Kanok Hossain
+
+branding:
+  icon: eye
+  color: blue
+
+inputs:
+  api-key:
+    description: API key for the chat completions endpoint. Pass it from a secret. Some local servers accept any non-empty value.
+    required: true
+  model:
+    description: Model name sent to the endpoint.
+    required: false
+    default: gpt-4.1-mini
+  base-url:
+    description: Base URL of an OpenAI-compatible API. The action calls {base-url}/chat/completions.
+    required: false
+    default: https://api.openai.com/v1
+  mode:
+    description: 'What to post: summary (one summary comment), review (inline comments only) or both.'
+    required: false
+    default: both
+  max-inline-comments:
+    description: Maximum number of inline comments per run, most severe first. 0 disables inline comments.
+    required: false
+    default: '10'
+  max-diff-chars:
+    description: Maximum characters of diff sent in one request. Larger diffs are split into several requests.
+    required: false
+    default: '60000'
+  max-chunks:
+    description: Maximum number of requests per run. Parts of the diff beyond this are not reviewed.
+    required: false
+    default: '5'
+  exclude:
+    description: Glob patterns (one per line or comma-separated) for files to leave out. Setting this replaces the defaults. Prefix a pattern with ! to re-include.
+    required: false
+    default: |
+      **/package-lock.json
+      **/npm-shrinkwrap.json
+      **/pnpm-lock.yaml
+      **/*.lock
+      **/go.sum
+      **/dist/**
+      **/build/**
+      **/vendor/**
+      **/*.min.js
+      **/*.min.css
+      **/*.map
+      **/*.snap
+  language:
+    description: Language the review is written in.
+    required: false
+    default: English
+  system-prompt-extra:
+    description: Extra guidelines appended to the system prompt, for example team conventions.
+    required: false
+    default: ''
+  github-token:
+    description: Token used to read the pull request and write comments.
+    required: false
+    default: ${{ github.token }}
+  fail-on:
+    description: 'Fail the step when a finding at or above this severity is reported: none, info, low, medium, high or critical.'
+    required: false
+    default: none
+  skip-draft:
+    description: Skip draft pull requests.
+    required: false
+    default: 'true'
+  skip-bots:
+    description: Skip pull requests opened by bots such as Dependabot or Renovate.
+    required: false
+    default: 'true'
+  timeout-seconds:
+    description: Timeout for each request to the model.
+    required: false
+    default: '120'
+
+outputs:
+  summary:
+    description: The review summary text.
+  findings-count:
+    description: Number of findings that map to lines in the diff.
+
+runs:
+  using: node24
+  main: dist/index.js

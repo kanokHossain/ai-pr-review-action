@@ -1,0 +1,29 @@
+# Copy this file to .github/workflows/ai-review.yml in your repository
+# and add an OPENAI_API_KEY secret (Settings > Secrets and variables > Actions).
+name: AI review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: kanokHossain/ai-pr-review-action@v1
+        with:
+          api-key: ${{ secrets.OPENAI_API_KEY }}
+          model: gpt-4.1-mini
+          mode: both
+          max-inline-comments: 8
+          system-prompt-extra: |
+            We use TypeScript strict mode. Flag any use of `any`.
+            Database access must go through the repository layer.
